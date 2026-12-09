@@ -230,3 +230,109 @@ h1 {
     padding-top: 2rem;
   }
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.item-grid.is-loading {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+.item-card h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.item-card h2 a:hover {
+  text-decoration: underline;
+}
+
+.back-link {
+  display: inline-block;
+  margin-block: 1.5rem 1rem;
+  font-weight: 600;
+}
+
+.detail-card {
+  padding: 2rem;
+  border: 1px solid #dce2ec;
+  border-radius: 0.75rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.detail-card h1 {
+  margin-block: 1rem 0.25rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.detail-card .meta {
+  margin-top: 0;
+  color: #526074;
+  font-size: 0.875rem;
+}
+
+.detail-card .rating {
+  margin-top: 1.5rem;
+}
+
+.reviews {
+  margin-top: 2.5rem;
+}
+
+.reviews h2 {
+  margin-bottom: 1rem;
+}
+
+.review-list {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.review-list.is-loading {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.review-card {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #dce2ec;
+  border-radius: 0.75rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.review-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.review-rating {
+  color: #986500;
+  font-weight: 700;
+}
+
+.review-body {
+  margin-block: 0.75rem;
+  white-space: pre-wrap;
+}
+
+.review-date {
+  margin: 0;
+  color: #526074;
+  font-size: 0.875rem;
+}
