@@ -13,3 +13,20 @@ export function formatDate(value) {
     day: "numeric",
   });
 }
+
+export function safeReturnTo(value) {
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    /[\u0000-\u001f\\]/.test(value)
+  ) {
+    return "/";
+  }
+
+  if (/^\/(login|register)(\/|\?|#|$)/.test(value)) {
+    return "/";
+  }
+
+  return value;
+}

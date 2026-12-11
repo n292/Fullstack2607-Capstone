@@ -85,7 +85,6 @@ function ItemDetailContent({ itemId }) {
           />
         </div>
 
-        {/* Write / Edit review actions go here once auth (F3) exists */}
       </article>
 
       <section

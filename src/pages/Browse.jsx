@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import ItemCard from "../components/ItemCard.jsx";
 import Pagination from "../components/Pagination.jsx";
 import { readPage } from "../utils.js";
@@ -8,6 +9,7 @@ const PAGE_SIZE = 3;
 
 export default function Browse() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user, loading: authLoading } = useAuth();
   const page = readPage(searchParams.get("page"));
 
   const [retryCount, setRetryCount] = useState(0);
@@ -73,6 +75,15 @@ export default function Browse() {
           Browse movies, books, products, and places. This starter catalog
           uses sample reviews.
         </p>
+
+        {/* Guests click the same link; RequireAuth sends them to log in first */}
+        {!authLoading && (
+          <p>
+            <Link className="button-link" to="/items/new">
+              {user ? "Add an item" : "Log in to add an item"}
+            </Link>
+          </p>
+        )}
       </section>
 
       <section
