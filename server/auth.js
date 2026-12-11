@@ -17,7 +17,7 @@ export function signToken(userId) {
   });
 }
 
-// Protects a route. Sets req.userId from the verified token.
+
 export function requireAuth(req, res, next) {
   const [scheme, token] = (req.get("authorization") ?? "").split(" ");
 

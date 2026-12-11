@@ -13,6 +13,7 @@ const router = Router();
 const charCount = (value) => [...value].length;
 
 function validateNewItem(body) {
+  
   const title =
     typeof body.title === "string" ? body.title.replace(/\s+/g, " ").trim() : "";
   const description =
@@ -129,6 +130,7 @@ router.post("/", requireAuth, async (req, res) => {
 
     return res.status(201).json({ item: result.rows[0] });
   } catch (error) {
+    
     if (error.constraint === "items_category_title_unique") {
       const existing = await pool.query(
         "SELECT id FROM items WHERE category_id = $1 AND LOWER(title) = LOWER($2)",
@@ -145,7 +147,6 @@ router.post("/", requireAuth, async (req, res) => {
       );
     }
 
-    // The token's user no longer exists.
     if (error.constraint === "items_created_by_fkey") {
       return sendError(res, 401, "UNAUTHORIZED", "Please log in again.");
     }
@@ -248,6 +249,132 @@ router.get("/:itemId/reviews", async (req, res) => {
     reviews: result.rows.map(({ total: _total, ...review }) => review),
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
   });
+});
+function validateNewReview(body) {
+  const text = typeof body.body === "string" ? body.body.trim() : "";
+  const fields = {};
+
+  // Whole numbers only: 4 is fine, "4" and 4.5 are not.
+  if (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) {
+    fields.rating = "Choose a rating from 1 to 5.";
+  }
+
+  if (charCount(text) < 10) {
+    fields.body = "Use at least 10 characters.";
+  } else if (charCount(text) > 2000) {
+    fields.body = "Use 2000 characters or fewer.";
+  }
+
+  return { values: { rating: body.rating, body: text }, fields };
+}
+
+// GET /api/items/:itemId/reviews/mine
+router.get("/:itemId/reviews/mine", requireAuth, async (req, res) => {
+  const itemId = readId(req.params.itemId);
+
+  if (itemId === null) {
+    return sendError(res, 404, "ITEM_NOT_FOUND", "Item not found.");
+  }
+
+  const result = await pool.query(
+    `
+      SELECT
+        r.id,
+        r.user_id AS "userId",
+        u.username,
+        r.rating,
+        r.body,
+        r.created_at AS "createdAt",
+        r.updated_at AS "updatedAt"
+      FROM reviews r
+      JOIN users u ON u.id = r.user_id
+      WHERE r.item_id = $1 AND r.user_id = $2
+    `,
+    [itemId, req.userId]
+  );
+
+  res.json({ review: result.rows[0] ?? null });
+});
+
+// POST /api/items/:itemId/reviews  { rating, body }
+router.post("/:itemId/reviews", requireAuth, async (req, res) => {
+  const itemId = readId(req.params.itemId);
+
+  if (itemId === null) {
+    return sendError(res, 404, "ITEM_NOT_FOUND", "Item not found.");
+  }
+
+  const { values, fields } = validateNewReview(req.body ?? {});
+
+  if (Object.keys(fields).length > 0) {
+    return sendError(
+      res,
+      400,
+      "VALIDATION_ERROR",
+      "Please fix the highlighted fields.",
+      fields
+    );
+  }
+
+  const item = await pool.query("SELECT 1 FROM items WHERE id = $1", [itemId]);
+
+  if (item.rowCount === 0) {
+    return sendError(res, 404, "ITEM_NOT_FOUND", "Item not found.");
+  }
+
+  try {
+    const result = await pool.query(
+      `
+        WITH inserted AS (
+          INSERT INTO reviews (user_id, item_id, rating, body)
+          VALUES ($1, $2, $3, $4)
+          RETURNING *
+        )
+        SELECT
+          ins.id,
+          ins.user_id AS "userId",
+          u.username,
+          ins.rating,
+          ins.body,
+          ins.created_at AS "createdAt",
+          ins.updated_at AS "updatedAt"
+        FROM inserted ins
+        JOIN users u ON u.id = ins.user_id
+      `,
+      [req.userId, itemId, values.rating, values.body]
+    );
+
+    return res.status(201).json({ review: result.rows[0] });
+  } catch (error) {
+    
+    if (error.code === "23505") {
+      const existing = await pool.query(
+        "SELECT id FROM reviews WHERE user_id = $1 AND item_id = $2",
+        [req.userId, itemId]
+      );
+
+      return sendError(
+        res,
+        409,
+        "DUPLICATE_REVIEW",
+        "You've already reviewed this item.",
+        undefined,
+        { existingReviewId: existing.rows[0]?.id }
+      );
+    }
+
+    
+    if (error.constraint === "reviews_user_id_fkey") {
+      return sendError(res, 401, "UNAUTHORIZED", "Please log in again.");
+    }
+
+    
+    if (error.constraint === "reviews_item_id_fkey") {
+      return sendError(res, 404, "ITEM_NOT_FOUND", "Item not found.");
+    }
+
+    throw error;
+  }
 });
 
 export default router;

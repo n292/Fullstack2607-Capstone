@@ -67,8 +67,6 @@ router.post("/register", async (req, res) => {
 
     return res.status(201).json({ user, token: signToken(user.id) });
   } catch (error) {
-    // 23505 = unique violation. The unique indexes decide, so two
-    // simultaneous signups can't both succeed.
     if (error.code === "23505") {
       const field = error.constraint === "users_email_unique" ? "email" : "username";
       const message =
