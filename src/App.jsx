@@ -15,6 +15,7 @@ import Login from "./pages/Login.jsx";
 import MyReviews from "./pages/MyReviews.jsx";
 import NewItem from "./pages/NewItem.jsx";
 import Register from "./pages/Register.jsx";
+import NewReview from "./pages/NewReview.jsx";
 
 function NotFound() {
   return (
@@ -35,7 +36,7 @@ function SiteHeader() {
   const location = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
 
-  
+ 
   useEffect(() => {
     if (loggingOut && location.pathname === "/") {
       logout();
@@ -105,9 +106,10 @@ export default function App() {
           <Route path="/register" element={<Register />} />
         </Route>
 
-        
+       
         <Route element={<RequireAuth />}>
           <Route path="/items/new" element={<NewItem />} />
+          <Route path="/items/:itemId/reviews/new" element={<NewReview />} />
           <Route path="/my-reviews" element={<MyReviews />} />
         </Route>
 

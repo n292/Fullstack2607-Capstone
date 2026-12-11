@@ -36,7 +36,7 @@ export default function Login() {
     setSubmitting(true);
 
     try {
-      // On success GuestOnly redirects to returnTo (or Browse).
+      
       await login(form.email.trim(), form.password);
     } catch (error) {
       setFormError(

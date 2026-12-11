@@ -64,7 +64,7 @@ export default function Register() {
     setSubmitting(true);
 
     try {
-    
+      
       await register({
         username: form.username.trim(),
         email: form.email.trim(),

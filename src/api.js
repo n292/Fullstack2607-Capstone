@@ -20,7 +20,7 @@ export function clearToken() {
   try {
     localStorage.removeItem(TOKEN_KEY);
   } catch {
-    // ignore
+    
   }
 }
 
@@ -31,8 +31,10 @@ export class ApiError extends Error {
     this.code = body?.error?.code;
     this.fields = body?.error?.fields ?? {};
     this.existingItemId = body?.error?.existingItemId;
+    this.existingReviewId = body?.error?.existingReviewId;
   }
 }
+
 
 export async function api(path, { method = "GET", body, signal } = {}) {
   const headers = {};

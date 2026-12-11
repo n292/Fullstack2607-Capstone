@@ -5,7 +5,7 @@ import Rating from "../components/Rating.jsx";
 import ReviewCard from "../components/ReviewCard.jsx";
 import useFetch from "../hooks/useFetch.js";
 import { formatDate, readPage } from "../utils.js";
-
+import ReviewAction from "../components/ReviewAction.jsx";
 const REVIEWS_PER_PAGE = 10;
 
 function ItemDetailContent({ itemId }) {
@@ -85,6 +85,7 @@ function ItemDetailContent({ itemId }) {
           />
         </div>
 
+        <ReviewAction itemId={item.id} />
       </article>
 
       <section

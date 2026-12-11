@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { api } from "../api.js";
 
-// Keeps the previous data while a new request is loading.
-// Errors carry `.status` so pages can tell a 404 from other failures.
+
 export default function useFetch(url) {
   const [state, setState] = useState({
     data: null,
@@ -15,19 +15,7 @@ export default function useFetch(url) {
 
     setState((current) => ({ ...current, loading: true, error: null }));
 
-    fetch(url, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) {
-          const body = await response.json().catch(() => null);
-          const error = new Error(
-            body?.error?.message || "Something went wrong. Please try again."
-          );
-          error.status = response.status;
-          throw error;
-        }
-
-        return response.json();
-      })
+    api(url, { signal: controller.signal })
       .then((data) => {
         if (!controller.signal.aborted) {
           setState({ data, loading: false, error: null });

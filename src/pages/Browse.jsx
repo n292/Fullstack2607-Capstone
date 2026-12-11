@@ -76,7 +76,6 @@ export default function Browse() {
           uses sample reviews.
         </p>
 
-        {/* Guests click the same link; RequireAuth sends them to log in first */}
         {!authLoading && (
           <p>
             <Link className="button-link" to="/items/new">

@@ -25,7 +25,7 @@ export function AuthProvider({ children }) {
         if (!cancelled) setUser(result.user);
       })
       .catch((error) => {
-      
+        // Only throw the token away if the server says it's invalid.
         if (error.status === 401) clearToken();
       })
       .finally(() => {
