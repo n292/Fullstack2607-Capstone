@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth } from "../auth.js";
 import { pool } from "../db.js";
 import {
   readId,
@@ -8,6 +9,35 @@ import {
 } from "../utils.js";
 
 const router = Router();
+
+const charCount = (value) => [...value].length;
+
+function validateNewItem(body) {
+  const title =
+    typeof body.title === "string" ? body.title.replace(/\s+/g, " ").trim() : "";
+  const description =
+    typeof body.description === "string" ? body.description.trim() : "";
+  const categoryId = readId(String(body.categoryId ?? ""));
+  const fields = {};
+
+  if (title.length === 0) {
+    fields.title = "Enter a title.";
+  } else if (charCount(title) > 120) {
+    fields.title = "Use 120 characters or fewer.";
+  }
+
+  if (categoryId === null) {
+    fields.categoryId = "Choose a category.";
+  }
+
+  if (charCount(description) < 10) {
+    fields.description = "Use at least 10 characters.";
+  } else if (charCount(description) > 2000) {
+    fields.description = "Use 2000 characters or fewer.";
+  }
+
+  return { values: { title, categoryId, description }, fields };
+}
 
 // GET /api/items?page=1&limit=12
 router.get("/", async (req, res) => {
@@ -52,6 +82,76 @@ router.get("/", async (req, res) => {
     items: result.rows.map(({ total: _total, ...item }) => item),
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
   });
+});
+
+// POST /api/items  { title, categoryId, description }
+router.post("/", requireAuth, async (req, res) => {
+  const { values, fields } = validateNewItem(req.body ?? {});
+
+  if (Object.keys(fields).length > 0) {
+    return sendError(
+      res,
+      400,
+      "VALIDATION_ERROR",
+      "Please fix the highlighted fields.",
+      fields
+    );
+  }
+
+  const category = await pool.query("SELECT 1 FROM categories WHERE id = $1", [
+    values.categoryId,
+  ]);
+
+  if (category.rowCount === 0) {
+    return sendError(
+      res,
+      400,
+      "VALIDATION_ERROR",
+      "Please fix the highlighted fields.",
+      { categoryId: "Choose a valid category." }
+    );
+  }
+
+  try {
+    const result = await pool.query(
+      `
+        INSERT INTO items (created_by, category_id, title, description)
+        VALUES ($1, $2, $3, $4)
+        RETURNING
+          id,
+          title,
+          description,
+          category_id AS "categoryId",
+          created_at AS "createdAt"
+      `,
+      [req.userId, values.categoryId, values.title, values.description]
+    );
+
+    return res.status(201).json({ item: result.rows[0] });
+  } catch (error) {
+    if (error.constraint === "items_category_title_unique") {
+      const existing = await pool.query(
+        "SELECT id FROM items WHERE category_id = $1 AND LOWER(title) = LOWER($2)",
+        [values.categoryId, values.title]
+      );
+
+      return sendError(
+        res,
+        409,
+        "DUPLICATE_ITEM",
+        "That item already exists in this category.",
+        undefined,
+        { existingItemId: existing.rows[0]?.id }
+      );
+    }
+
+    // The token's user no longer exists.
+    if (error.constraint === "items_created_by_fkey") {
+      return sendError(res, 401, "UNAUTHORIZED", "Please log in again.");
+    }
+
+    throw error;
+  }
 });
 
 // GET /api/items/:itemId
@@ -114,7 +214,6 @@ router.get("/:itemId/reviews", async (req, res) => {
     return sendError(res, 404, "ITEM_NOT_FOUND", "Item not found.");
   }
 
-  // Only public fields: no email, no password hash.
   const result = await pool.query(
     `
       SELECT

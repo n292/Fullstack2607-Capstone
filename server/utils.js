@@ -16,8 +16,10 @@ export function readPositiveInteger(value, fallback, maximum) {
   return number;
 }
 
-export function sendError(res, status, code, message) {
-  return res.status(status).json({ error: { code, message } });
+export function sendError(res, status, code, message, fields, extra) {
+  return res.status(status).json({
+    error: { code, message, ...(fields && { fields }), ...extra },
+  });
 }
 
 
