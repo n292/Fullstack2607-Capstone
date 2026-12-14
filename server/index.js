@@ -7,6 +7,7 @@ import itemsRouter from "./routes/items.js";
 import { sendError } from "./utils.js";
 import categoriesRouter from "./routes/categories.js";
 import usersRouter from "./routes/users.js";
+import reviewsRouter from "./routes/reviews.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distPath = path.resolve(__dirname, "../dist");
 
@@ -22,6 +23,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/items", itemsRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/reviews", reviewsRouter);
 app.use("/api", (req, res) => {
   sendError(res, 404, "NOT_FOUND", "API endpoint not found.");
 });
