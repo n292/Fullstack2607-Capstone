@@ -1,17 +1,19 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import Pagination from "../components/Pagination.jsx";
 import Rating from "../components/Rating.jsx";
+import ReviewAction from "../components/ReviewAction.jsx";
 import ReviewCard from "../components/ReviewCard.jsx";
 import useFetch from "../hooks/useFetch.js";
 import { formatDate, readPage } from "../utils.js";
-import ReviewAction from "../components/ReviewAction.jsx";
+
 const REVIEWS_PER_PAGE = 10;
 
 function ItemDetailContent({ itemId }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const page = readPage(searchParams.get("page"));
   const reviewsRef = useRef(null);
+  const [notice, setNotice] = useState("");
 
   const itemState = useFetch(`/api/items/${itemId}`);
   const reviewsState = useFetch(
@@ -19,8 +21,16 @@ function ItemDetailContent({ itemId }) {
   );
 
   function goToPage(nextPage) {
+    setNotice("");
     setSearchParams(nextPage === 1 ? {} : { page: String(nextPage) });
     reviewsRef.current?.scrollIntoView();
+  }
+
+  // After the user deletes their review: refresh the rating, count and list.
+  function handleDeleted() {
+    setNotice("Your review was deleted.");
+    itemState.retry();
+    reviewsState.retry();
   }
 
   if (itemState.error?.status === 404) {
@@ -70,6 +80,10 @@ function ItemDetailContent({ itemId }) {
         ← Back to Browse
       </Link>
 
+      <div role="status">
+        {notice && <p className="notice">{notice}</p>}
+      </div>
+
       <article className="detail-card">
         <span className="category">{item.category}</span>
         <h1>{item.title}</h1>
@@ -85,7 +99,11 @@ function ItemDetailContent({ itemId }) {
           />
         </div>
 
-        <ReviewAction itemId={item.id} />
+        <ReviewAction
+          itemId={item.id}
+          itemTitle={item.title}
+          onDeleted={handleDeleted}
+        />
       </article>
 
       <section

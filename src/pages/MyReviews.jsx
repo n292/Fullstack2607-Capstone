@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import MyReviewCard from "../components/MyReviewCard.jsx";
@@ -12,6 +12,7 @@ export default function MyReviews() {
   const { logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = readPage(searchParams.get("page"));
+  const [notice, setNotice] = useState("");
 
   const { data, loading, error, retry } = useFetch(
     `/api/users/me/reviews?page=${page}&limit=${REVIEWS_PER_PAGE}`
@@ -23,12 +24,23 @@ export default function MyReviews() {
   }, [error, logout]);
 
   function goToPage(nextPage) {
+    setNotice("");
     setSearchParams(nextPage === 1 ? {} : { page: String(nextPage) });
     window.scrollTo({ top: 0 });
   }
 
   const reviews = data?.reviews ?? [];
   const pagination = data?.pagination;
+
+  function handleDeleted() {
+    if (reviews.length === 1 && page > 1) {
+      setSearchParams(page - 1 === 1 ? {} : { page: String(page - 1) });
+    } else {
+      retry();
+    }
+
+    setNotice("Review deleted.");
+  }
 
   return (
     <main id="main" className="container">
@@ -41,6 +53,10 @@ export default function MyReviews() {
           </p>
         )}
       </section>
+
+      <div role="status">
+        {notice && <p className="notice">{notice}</p>}
+      </div>
 
       <section aria-label="Your reviews" aria-busy={loading}>
         
@@ -82,7 +98,11 @@ export default function MyReviews() {
         {!error && reviews.length > 0 && (
           <ul className={`review-list${loading ? " is-loading" : ""}`}>
             {reviews.map((review) => (
-              <MyReviewCard key={review.id} review={review} />
+              <MyReviewCard
+                key={review.id}
+                review={review}
+                onDeleted={handleDeleted}
+              />
             ))}
           </ul>
         )}

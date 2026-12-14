@@ -16,7 +16,7 @@ import MyReviews from "./pages/MyReviews.jsx";
 import NewItem from "./pages/NewItem.jsx";
 import Register from "./pages/Register.jsx";
 import NewReview from "./pages/NewReview.jsx";
-
+import EditReview from "./pages/EditReview.jsx";
 function NotFound() {
   return (
     <main id="main" className="container">
@@ -110,6 +110,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route path="/items/new" element={<NewItem />} />
           <Route path="/items/:itemId/reviews/new" element={<NewReview />} />
+          <Route path="/reviews/:reviewId/edit" element={<EditReview />} />
           <Route path="/my-reviews" element={<MyReviews />} />
         </Route>
 

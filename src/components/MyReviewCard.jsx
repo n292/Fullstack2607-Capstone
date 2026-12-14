@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { formatDate } from "../utils.js";
+import DeleteReviewButton from "./DeleteReviewButton.jsx";
 
-export default function MyReviewCard({ review }) {
+export default function MyReviewCard({ review, onDeleted }) {
   const edited = review.updatedAt !== review.createdAt;
 
   return (
@@ -35,6 +36,12 @@ export default function MyReviewCard({ review }) {
         >
           Edit
         </Link>
+
+        <DeleteReviewButton
+          reviewId={review.id}
+          itemTitle={review.itemTitle}
+          onDeleted={onDeleted}
+        />
       </div>
     </li>
   );
