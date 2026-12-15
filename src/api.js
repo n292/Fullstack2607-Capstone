@@ -1,5 +1,5 @@
 const TOKEN_KEY = "reviewhub_token";
-
+const API_BASE = (import.meta.env.VITE_API ?? "").replace(/\/+$/, "");
 export function getToken() {
   try {
     return localStorage.getItem(TOKEN_KEY);
@@ -43,7 +43,7 @@ export async function api(path, { method = "GET", body, signal } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
-  const response = await fetch(path, {
+  const response = await fetch(`${API_BASE}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),

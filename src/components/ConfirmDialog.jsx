@@ -23,7 +23,7 @@ export default function ConfirmDialog({
       className="confirm-dialog"
       aria-labelledby="confirm-title"
       onCancel={(event) => {
-        // Esc: let React state decide, and don't close while a request is running.
+       
         event.preventDefault();
         if (!busy) onCancel();
       }}

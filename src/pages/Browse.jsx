@@ -4,7 +4,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import ItemCard from "../components/ItemCard.jsx";
 import Pagination from "../components/Pagination.jsx";
 import { readPage } from "../utils.js";
-
+import { api } from "../api.js";
 const PAGE_SIZE = 3;
 
 export default function Browse() {
@@ -25,16 +25,10 @@ export default function Browse() {
       setError("");
 
       try {
-        const response = await fetch(
-          `/api/items?page=${page}&limit=${PAGE_SIZE}`,
-          { signal: controller.signal }
+        const result = await api(
+            `/api/items?page=${page}&limit=${PAGE_SIZE}`,
+            { signal: controller.signal }
         );
-
-        if (!response.ok) {
-          throw new Error("We couldn't load the catalog. Please try again.");
-        }
-
-        const result = await response.json();
 
         if (!controller.signal.aborted) {
           setData(result);
