@@ -43,8 +43,8 @@ flowchart LR
 ```
 
 - The frontend and API are separate deployments in one repository. In development, Vite forwards `/api` requests to the API.
-- Login returns a signed token. A middleware verifies it on protected routes and sets the current user, and handlers take the author from the token, never from the request body.
-- The database enforces the important rules: unique usernames, emails, and per-category item titles, one review per user per item, and valid ratings and text lengths. Averages and counts are calculated in queries, not stored.
+- Login returns a signed token. A middleware verifies it on protected routes and sets the current user and handlers take the author from the token.
+- The database enforces the important rules: unique usernames, emails, and per-category item titles, one review per user per item, and valid ratings and text lengths. Averages and counts are calculated in queries.
 - Every API error uses one shape (`{ error: { code, message, fields? } }`), which the forms use to show messages beside the right inputs.
 
 ### Data model
